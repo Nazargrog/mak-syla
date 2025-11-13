@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Пошук Інстинктів Сили</title>
+    <style>
+        /* --- СТИЛІ (CSS) --- */
+        
+        body {
+            background-color: #f5f0e6;
+            color: #4e342e;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+            position: relative; /* Для візерунка */
+            overflow-x: hidden; /* Запобігти горизонтальному скролу */
+        }
+
+        /* Фоновий візерунок (простий, ледь помітний) */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20"><rect x="0" y="0" width="10" height="10" fill="%23e6dbca" /><rect x="10" y="10" width="10" height="10" fill="%23e6dbca" /><rect x="0" y="10" width="10" height="10" fill="%23f5f0e6" /><rect x="10" y="0" width="10" height="10" fill="%23f5f0e6" /></svg>');
+            opacity: 0.3; /* Зробимо його дуже блідим */
+            z-index: -1;
+            pointer-events: none; /* Щоб не блокував кліки */
+        }
+
+        h1 {
+            color: #4e342e;
+            font-weight: 600;
+            text-align: center;
+            text-transform: uppercase;
+            transition: opacity 0.5s ease-out, transform 0.5s ease-out; /* Анімація зникнення */
+            margin-bottom: 25px;
+        }
+
+        /* --- СТИЛІ КАРТКИ --- */
+        #cardContainer {
+            width: 320px;
+            background-color: #fefdfa;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(78, 52, 46, 0.3); /* Сильніша тінь */
+            border: 1px solid #d7ccc8;
+            text-align: center;
+            padding-bottom: 20px;
+            margin-top: 20px;
+            opacity: 0;
+            transform: scale(0.8); /* Починаємо з меншого розміру */
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out; /* Плавніше поява */
+            display: none; /* Початково прихована */
+            z-index: 10; /* Щоб була над туманом */
+            position: relative;
+        }
+        #cardImage {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            border-top-left-radius: 12px;
+            border-top-right-radius: 12px;
+            background-color: #ede7f6;
+        }
+        #cardAnimal {
+            font-size: 28px;
+            font-weight: 700;
+            color: #5d4037;
+            margin: 15px 0 5px 0;
+            text-transform: uppercase;
+        }
+        #cardKeyword {
+            font-size: 18px;
+            font-style: italic;
+            color: #8d6e63;
+            margin: 0 0 15px 0;
+        }
+        #cardMessage {
+            font-size: 17px;
+            color: #3e2723;
+            line-height: 1.5;
+            padding: 0 20px;
+            margin: 0;
+        }
+        
+        /* --- СТИЛІ ОПИТУВАННЯ --- */
+        #quizContainer {
+            width: 100%;
+            max-width: 600px;
+            background-color: #fefdfa;
+            border-radius: 12px;
+            box-shadow: 0 6px 18px rgba(78, 52, 46, 0.2);
+            border: 1px solid #d7ccc8;
+            padding: 25px;
+            margin-top: 20px;
+            display: none;
+            transition: opacity 0.5s ease-out, transform 0.5s ease-out; /* Анімація зникнення */
+        }
+        .question {
+            margin-bottom: 20px;
+        }
+        .question p {
+            font-size: 18px;
+            font-weight: 600;
+            color: #5d4037;
+            margin-bottom: 10px;
+        }
+        .question label {
+            display: block;
+            background-color: #f5f0e6;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .question label:hover {
+            background-color: #e6dbca;
+        }
+        .question input[type="radio"] {
+            margin-right: 10px;
+        }
+
+        /* --- СТИЛІ КНОПОК --- */
+        .button {
+            margin-top: 25px;
+            padding: 14px 28px;
+            font-size: 18px;
+            font-weight: 600;
+            color: #ffffff;
+            background-color: #795548;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.1s ease, opacity 0.5s ease-out; /* Анімація зникнення */
+            box-shadow: 0 4px 12px rgba(78, 52, 46, 0.25);
+            display: inline-block;
+        }
+        .button:hover {
+            background-color: #5d4037;
+        }
+        .button:active {
+            transform: scale(0.98);
+        }
+        
+        #resetButton {
+            background-color: #a1887f;
+            display: none;
+            margin-left: 10px;
+        }
+        
+        /* Початковий текст */
+        #placeholder {
+            font-size: 20px;
+            font-weight: 500;
+            color: #795548;
+            margin-top: 20px;
+            text-align: center;
+            transition: opacity 0.5s ease-out, transform 0.5s ease-out; /* Анімація зникнення */
+        }
+
+        /* --- СТИЛІ ЕФЕКТУ "ТУМАНУ" --- */
+        #fogOverlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, rgba(245, 240, 230, 0) 0%, rgba(245, 240, 230, 0.9) 80%, rgba(245, 240, 230, 1) 100%);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1.5s ease-in-out; /* Довша анімація для туману */
+            z-index: 5; /* Між фоном та карткою */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+        #revealText {
+            font-size: 3em; /* Великий розмір тексту */
+            font-weight: 700;
+            color: #5d4037;
+            opacity: 0;
+            transform: translateY(-20px);
+            transition: opacity 0.8s ease-in-out, transform 0.8s ease-in-out;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <h1 id="mainTitle">ПОШУК ІНСТИНКТІВ СИЛИ</h1>
+
+    <div id="placeholder">
+        <p>Пройдіть короткий тест, щоб дізнатися свою силу</p>
+    </div>
+
+    <div id="quizContainer">
+        
+        <div class="question">
+            <p>Питання 1: Який виклик вас найбільше приваблює?</p>
+            <label><input type="radio" name="q1" value="theme1"> A) Дослідити щось абсолютно нове</label>
+            <label><input type="radio" name="q1" value="theme2"> Б) Знайти розумне рішення складної задачі</label>
+            <label><input type="radio" name="q1" value="theme3"> В) Вистояти і захистити те, що важливо</label>
+            <label><input type="radio" name="q1" value="theme4"> Г) Досягти мети, незважаючи на перешкоди</label>
+            <label><input type="radio" name="q1" value="theme5"> Д) Розгадати приховану суть або таємницю</label>
+            <label><input type="radio" name="q1" value="theme6"> Е) Знайти радість у процесі та поділитися нею</label>
+        </div>
+        
+        <div class="question">
+            <p>Питання 2: Коли ви у стресі, ви схильні:</p>
+            <label><input type="radio" name="q2" value="theme1"> A) Дивитися на ситуацію з висоти, шукати свободи</label>
+            <label><input type="radio" name="q2" value="theme2"> Б) Аналізувати і пристосовуватися</label>
+            <label><input type="radio" name="q2" value="theme3"> В) Вперто стояти на своєму, захищати межі</label>
+            <label><input type="radio" name="q2" value="theme4"> Г) Діяти рішуче, йти напролом</label>
+            <label><input type="radio" name="q2" value="theme5"> Д) Довіряти інтуїції, відпустити старе</label>
+            <label><input type="radio" name="q2" value="theme6"> Е) Шукати підтримки у близьких або намагатися грати</label>
+        </div>
+        
+        <div class="question">
+            <p>Питання 3: Коли ви працюєте з іншими людьми, що ви робите найкраще?</p>
+            <label><input type="radio" name="q3" value="theme1"> A) Пропоную нові, несподівані ідеї та бачення</label>
+            <label><input type="radio" name="q3" value="theme2"> Б) Знаходжу розумний або хитрий вихід зі складної ситуації</label>
+            <label><input type="radio" name="q3" value="theme3"> В) Я - "скеля": надійний, стабільний і захищаю команду</label>
+            <label><input type="radio" name="q3" value="theme4"> Г) Організовую всіх, щоб швидко довести справу до кінця</label>
+            <label><input type="radio" name="q3" value="theme5"> Д) Відчуваю настрій в команді, допомагаю вирішити конфлікти</label>
+            <label><input type="radio" name="q3" value="theme6"> Е) Підтримую всіх, створюю гарний настрій та позитив</label>
+        </div>
+
+        <div class="question">
+            <p>Питання 4: Що для вас означає "успіх"?</p>
+            <label><input type="radio" name="q4" value="theme1"> A) Бути вільним і йти своїм унікальним шляхом</label>
+            <label><input type="radio" name="q4" value="theme2"> Б) Бути найрозумнішим у кімнаті</label>
+            <label><input type="radio" name="q4" value="theme3"> В) Мати достатньо достатку та стабільності</label>
+            <label><input type="radio" name="q4" value="theme4"> Г) Довести справу до кінця, бути першим</label>
+            <label><input type="radio" name="q4" value="theme5"> Д) Жити в гармонії зі своїми почуттями</label>
+            <label><input type="radio" name="q4" value="theme6"> Е) Бути вдячним за те, що маєш</label>
+        </div>
+
+        <div class="question">
+            <p>Питання 5: Яку пораду ви б дали собі найчастіше?</p>
+            <label><input type="radio" name="q5" value="theme1"> A) "Не бійся змін, це частина росту"</label>
+            <label><input type="radio" name="q5" value="theme2"> Б) "Думай, перш ніж діяти. Дивись між рядками"</label>
+            <label><input type="radio" name="q5" value="theme3"> В) "Стій на своєму. Ти сильніший, ніж здається"</label>
+            <label><input type="radio" name="q5" value="theme4"> Г) "Просто зроби це. Фокусуйся"</label>
+            <label><input type="radio" name="q5" value="theme5"> Д) "Відпусти контроль, довірся потоку"</label>
+            <label><input type="radio" name="q5" value="theme6"> Е) "Знайди час для гри та радості"</label>
+        </div>
+
+        <button id="submitQuizButton" class="button">Отримати результат</button>
+    </div>
+
+    <div id="cardContainer">
+        <img id="cardImage" src="" alt="Тварина-інстинкт">
+        <h2 id="cardAnimal"></h2>
+        <h3 id="cardKeyword"></h3>
+        <p id="cardMessage"></p>
+    </div>
+
+    <div id="fogOverlay">
+        <span id="revealText">Твоя сила це...</span>
+    </div>
+
+    <div id="buttonContainer">
+        <button id="drawButton" class="button">Дізнатися в чому моя сила</button>
+        <button id="resetButton" class="button">Пройти тест ще раз</button>
+    </div>
+
+    <script>
+        // --- 1. ВАШ НАБІР КАРТОК, ЗГРУПОВАНИЙ ЗА ТЕМАМИ ---
+        const cardThemes = {
+            "theme1": [ 
+                { animalName: "КІНЬ", keyword: "свобода", message: "У тебе завжди є вибір", imageSrc: "kin.png" },
+                { animalName: "КИТ", keyword: "шлях душі", message: "Ти читаєш призначення своєї душі", imageSrc: "kyt.png" },
+                { animalName: "ОРЕЛ", keyword: "дух", message: "Ти довіряєш своєму Я", imageSrc: "orel.png" },
+                { animalName: "ЛЕБІДЬ", keyword: "милість", message: "Ти цінуєш красу всередині та навколо себе", imageSrc: "lebid.png" },
+                { animalName: "МЕТЕЛИК", keyword: "трансформація", message: "Ти завжди змінюєшся та розвиваєшся", imageSrc: "metelyk.png" }
+            ],
+            "theme2": [ 
+                { animalName: "ЛИСИЦЯ", keyword: "адаптивність", message: "Ти уміло адаптуєшся до змін", imageSrc: "lysytsya.png" },
+                { animalName: "ЄНОТ", keyword: "ресурсність", message: "Ти завжди можеш знайти необхідні ресурси", imageSrc: "yenot.png" },
+                { animalName: "МАВПА", keyword: "язикатість", message: "Ти можеш і умієщ проявляти ініціативу", imageSrc: "mavpa.png" },
+                { animalName: "ЖИРАФ", keyword: "далекоглядність", message: "Ти можеш бачити те, що не здатні інші", imageSrc: "zhyraf.png" },
+                { animalName: "РИСЬ", keyword: "Розсудливість", message: "Ти умієш дивитися між рядками", imageSrc: "rys.png" }
+            ],
+            "theme3": [ 
+                { animalName: "ДИКОБРАЗ", keyword: "невинність", message: "Звільняй себе від вини та сорому", imageSrc: "dykobaz.png" },
+                { animalName: "ВЕДМІДЬ", keyword: "межі", message: "Ти твердо стоїш на своєму", imageSrc: "vedmid.png" },
+                { animalName: "ЗУБР", keyword: "достаток", message: "Ти маєш сили на всіх рівнях", imageSrc: "zubr.png" },
+                { animalName: "СЛОН", keyword: "рішення", message: "Ти можеш подолати будь-які перешкоди", imageSrc: "slon.png" },
+                { animalName: "ЛОСЬ", keyword: "влада", message: "Ти знаєш, що для тебе краще", imageSrc: "los.png" }
+            ],
+            "theme4": [ 
+                { animalName: "ПУМА", keyword: "впевненість", message: "Ти сміливо дивишся у бік своїх труднощів", imageSrc: "puma.png" },
+                { animalName: "БОРСУК", keyword: "завзятість", message: "Копаєш та доводиш справу до завершення", imageSrc: "borsuk.png" },
+                { animalName: "ЯСТРУБ", keyword: "фокус", message: "Ти виставивив свої пріоритети та можеш дотримуватися їх", imageSrc: "yastrub.png" },
+                { animalName: "ЛОСОСЬ", keyword: "рішучість", message: "Дізнайся куди тобі потрібно, і ти туди дійдеш", imageSrc: "losos.png" },
+                { animalName: "БОБЕР", keyword: "продуктивність", message: "Вперед і просто зроби це", imageSrc: "bober.png" }
+            ],
+            "theme5": [ 
+                { animalName: "ЯЩІРКА", keyword: "мрійливість", message: "Звертай увагу на свої мрії та бачення", imageSrc: "yashchirka.png" },
+                { animalName: "БАБКА", keyword: "ілюзія", message: "Ти знаєш ким ти є насправді", imageSrc: "babka.png" },
+                { animalName: "ВОРОН", keyword: "магія", message: "Володій своєю силою", imageSrc: "voron.png" },
+                { animalName: "ЗМІЯ", keyword: "відновлення", message: "Зцілюй!", imageSrc: "zmiya.png" },
+                { animalName: "ПЕЛІКАН", keyword: "прощення", message: "Відпускай те, що варто", imageSrc: "pelikan.png" }
+            ],
+            "theme6": [ 
+                { animalName: "КРОЛИК", keyword: "обережність", message: "Будь готовим до всього!", imageSrc: "kril.png" },
+                { animalName: "ДЕЛЬФІН", keyword: "грайливість", message: "Знаходь час, щоб пограти!", imageSrc: "delfin.png" },
+                { animalName: "КОАЛА", keyword: "співпереживання", message: "Слухай тих, кому це потрібно", imageSrc: "koala.png" },
+                { animalName: "КОЛІБРІ", keyword: "радість", message: "Світи!", imageSrc: "kolibri.png" },
+                { animalName: "КЕНГУРУ", keyword: "вдячність", message: "Помічай, що маєш доброго, та будь вдячним за це", imageSrc: "kenguru.png" }
+            ]
+        };
+
+        // --- 2. Знаходимо всі елементи на сторінці ---
+        const mainTitle = document.getElementById("mainTitle");
+        const drawButton = document.getElementById("drawButton");
+        const submitQuizButton = document.getElementById("submitQuizButton");
+        const resetButton = document.getElementById("resetButton");
+        
+        const placeholder = document.getElementById("placeholder");
+        const quizContainer = document.getElementById("quizContainer");
+        const cardContainer = document.getElementById("cardContainer");
+        
+        const cardImage = document.getElementById("cardImage");
+        const cardAnimal = document.getElementById("cardAnimal");
+        const cardKeyword = document.getElementById("cardKeyword");
+        const cardMessage = document.getElementById("cardMessage");
+
+        const fogOverlay = document.getElementById("fogOverlay");
+        const revealText = document.getElementById("revealText");
+
+        // --- 3. Вішаємо "слухачів" на кнопки ---
+        drawButton.addEventListener("click", startQuiz);
+        submitQuizButton.addEventListener("click", calculateResult);
+        resetButton.addEventListener("click", resetQuiz);
+
+        // --- 4. Функції ---
+
+        function startQuiz() {
+            placeholder.style.opacity = 0;
+            drawButton.style.opacity = 0;
+            mainTitle.style.opacity = 0; // Ховаємо заголовок
+            
+            setTimeout(() => {
+                placeholder.style.display = "none";
+                drawButton.style.display = "none";
+                mainTitle.style.display = "none";
+                quizContainer.style.display = "block"; // Показываем тест
+                quizContainer.style.opacity = 1; // Делаем его видимым
+            }, 500); // Після анімації зникнення
+        }
+        
+        function resetQuiz() {
+            cardContainer.style.opacity = 0;
+            cardContainer.style.transform = "scale(0.8)";
+            
+            resetButton.style.display = "none";
+            
+            setTimeout(() => {
+                cardContainer.style.display = "none";
+                quizContainer.style.display = "block";
+                quizContainer.style.opacity = 1;
+                
+                // Знову показуємо заголовок і кнопку "Дізнатися..."
+                mainTitle.style.display = "block";
+                mainTitle.style.opacity = 1;
+                placeholder.style.display = "block";
+                placeholder.style.opacity = 1;
+                drawButton.style.display = "inline-block";
+                drawButton.style.opacity = 1;
+
+                // Очищуємо всі обрані радіо-кнопки
+                const radioButtons = document.querySelectorAll('input[type="radio"]');
+                radioButtons.forEach(radio => radio.checked = false);
+            }, 600); // Після анімації зникнення картки
+        }
+
+        function calculateResult() {
+            const scores = {
+                theme1: 0, theme2: 0, theme3: 0,
+                theme4: 0, theme5: 0, theme6: 0
+            };
+            
+            let questionsAnswered = 0;
+            const totalQuestions = 5;
+
+            for (let i = 1; i <= totalQuestions; i++) {
+                const selectedAnswer = document.querySelector(`input[name="q${i}"]:checked`);
+                if (selectedAnswer) {
+                    scores[selectedAnswer.value]++;
+                    questionsAnswered++;
+                }
+            }
+
+            if (questionsAnswered < totalQuestions) {
+                alert("Будь ласка, дайте відповідь на всі 5 питань!");
+                return;
+            }
+            
+            // Ховаємо тест та кнопку "Отримати результат"
+            quizContainer.style.opacity = 0;
+            submitQuizButton.style.opacity = 0;
+
+            setTimeout(() => {
+                quizContainer.style.display = "none";
+                submitQuizButton.style.display = "none";
+
+                // Починаємо ефект "туману"
+                fogOverlay.style.opacity = 1;
+                
+                // Показуємо текст "Твоя сила це..."
+                setTimeout(() => {
+                    revealText.style.opacity = 1;
+                    revealText.style.transform = "translateY(0)";
+                }, 1000); // Через 1 секунду після появи туману
+
+                setTimeout(() => {
+                    // Зникає текст "Твоя сила це..."
+                    revealText.style.opacity = 0;
+                    revealText.style.transform = "translateY(20px)";
+
+                    // Знаходимо тему-переможця
+                    let maxScore = 0;
+                    let winningTheme = "theme1";
+                    
+                    for (const theme in scores) {
+                        if (scores[theme] > maxScore) {
+                            maxScore = scores[theme];
+                            winningTheme = theme;
+                        }
+                    }
+                    
+                    const themeCards = cardThemes[winningTheme];
+                    const randomIndex = Math.floor(Math.random() * themeCards.length);
+                    const finalCard = themeCards[randomIndex];
+                    
+                    displayCard(finalCard); // Показуємо картку
+                    
+                    // Розсіюємо туман
+                    setTimeout(() => {
+                        fogOverlay.style.opacity = 0;
+                    }, 1000); // Через 1 секунду після показу картки
+                    
+                }, 2500); // Через 2.5 секунди після початку туману
+                
+            }, 600); // Після анімації зникнення кнопок
+        }
+
+        function displayCard(card) {
+            cardImage.src = card.imageSrc;
+            cardImage.alt = card.animalName;
+            cardAnimal.textContent = card.animalName;
+            cardKeyword.textContent = card.keyword;
+            cardMessage.textContent = card.message;
+            
+            cardContainer.style.display = "block";
+            
+            // Запускаємо анімацію вильоту картки
+            setTimeout(() => {
+                cardContainer.style.opacity = 1;
+                cardContainer.style.transform = "scale(1)";
+                resetButton.style.display = "inline-block";
+                resetButton.style.opacity = 1;
+            }, 100); // Невелика затримка, щоб ефект був помітніший
+        }
+    </script>
+
+</body>
+</html>
